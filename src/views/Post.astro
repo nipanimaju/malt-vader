@@ -1,0 +1,158 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Follow from '../components/Follow.astro';
+import { asList, bottlerGroup, getPosts, isBottle, loc, postUrl, tagLabel, tagUrl } from '../lib/posts';
+import { ageLabel, fmt, routes, ui, type Lang } from '../lib/i18n';
+import { resolvePhoto } from '../lib/images';
+import { ogPostPath } from '../lib/og';
+import { AUTHOR, SITE_NAME, SOCIAL_LINKS } from '../lib/site';
+import type { PostProps } from '../lib/paths';
+
+interface Props extends PostProps { lang: Lang }
+const { lang, post, enEntry, newer, older } = Astro.props;
+const t = ui[lang];
+const d = post.data;
+const l = loc(post, lang);
+const bottle = isBottle(post);
+const { Content } = await render(lang === 'en' && enEntry ? enEntry : post);
+const dateStr = d.date.toISOString().slice(0, 10);
+const distilleries = asList<string>(d.distillery);
+const regions = asList<string>(d.region);
+/** Destylarnie + ewentualna nieujawniona (Secret …) – wiersz „Destylarnia”, tagi i nadtytuł. */
+const sources = [
+  ...distilleries.map((name) => ({ kind: 'distillery' as const, name })),
+  ...(d.secret ? [{ kind: 'secret' as const, name: d.secret }] : []),
+];
+const alternates = { pl: postUrl('pl', post.slug), en: postUrl('en', post.slug) };
+
+const site = Astro.site!;
+const url = new URL(alternates[lang], site).href;
+const cover = resolvePhoto(d.photo);
+const imageUrl = new URL(typeof cover === 'string' ? cover : cover.src, site).href;
+const author = { '@type': 'Person', name: AUTHOR, sameAs: SOCIAL_LINKS.map(([, u]) => u) };
+const jsonLd = bottle && d.score != null
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'Review',
+      name: l.title,
+      url,
+      inLanguage: lang,
+      datePublished: dateStr,
+      author,
+      publisher: { '@type': 'Organization', name: SITE_NAME },
+      description: l.excerpt,
+      itemReviewed: {
+        '@type': 'Product',
+        name: [l.title, l.subtitle].filter(Boolean).join(' – '),
+        image: imageUrl,
+        category: 'Whisky',
+        ...(d.bottler && { brand: { '@type': 'Brand', name: d.bottler } }),
+      },
+      reviewRating: { '@type': 'Rating', ratingValue: d.score, bestRating: 100, worstRating: 0 },
+    }
+  : {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: l.title,
+      url,
+      inLanguage: lang,
+      datePublished: dateStr,
+      author,
+      image: imageUrl,
+      description: l.excerpt,
+    };
+
+// Okruszki dla Google: Malt Vader › destylarnia (lub Secret…, region, Inne) › wpis.
+const crumb = sources[0]
+  ? { name: sources[0].name, url: tagUrl(sources[0].kind, sources[0].name, lang) }
+  : regions[0]
+    ? { name: tagLabel('region', regions[0], lang), url: tagUrl('region', regions[0], lang) }
+    : { name: t.other, url: routes.other[lang] };
+const breadcrumbs = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: SITE_NAME, item: new URL(routes.home[lang], site).href },
+    { '@type': 'ListItem', position: 2, name: crumb.name, item: new URL(crumb.url, site).href },
+    { '@type': 'ListItem', position: 3, name: l.title },
+  ],
+};
+// Tytuł strony z dopiskiem pod wyszukiwania („… – recenzja i ocena”) dla ocenionych butelek.
+// Gdy inny wpis ma ten sam tytuł (np. dwa „Aberlour 12 Y.O.”), dopisz rocznik/bottlera, żeby tytuły były unikalne.
+const sameTitle = (await getPosts()).some((p) => p.slug !== post.slug && loc(p, lang).title === l.title);
+const baseTitle = sameTitle ? [l.title, d.vintage, d.bottler && bottlerGroup(d.bottler)].filter(Boolean).join(' · ') : l.title;
+const pageTitle = bottle && d.score != null ? `${baseTitle} – ${t.reviewSuffix}` : baseTitle;
+---
+<Base lang={lang} alternates={alternates} title={pageTitle} description={l.excerpt} image={ogPostPath(post, lang)} type="article" published={d.date} jsonLd={[jsonLd, breadcrumbs]}>
+  <main class="wrap post-main">
+    <a class="back" href={routes.home[lang]}>← {t.allPosts}</a>
+
+    <div data-pagefind-body>
+      {bottle ? (
+        <section class="post-top">
+          <div class="post-photo">
+            <Photo src={d.photo} alt={l.photoAlt} widths={[400, 800, 1200]} sizes="(max-width: 960px) 100vw, 580px" loading="eager" fetchpriority="high" data-pagefind-meta="image[src], image_alt[alt]" />
+            {d.score != null && <span class="badge lg"><b>{fmt(lang, d.score)}</b><span>/ 100</span></span>}
+          </div>
+
+          <div class="post-info">
+            <span class="eyebrow" data-pagefind-ignore>{[...regions.map((r) => tagLabel('region', r, lang)), ...sources.map((s) => s.name)].join(' · ')}</span>
+            <h1>{l.title}{l.subtitle && <> <span>{l.subtitle}</span></>}</h1>
+
+            {d.score != null && (
+              <div class="scorebar" data-pagefind-ignore>
+                <span class="big"><b>{fmt(lang, d.score)}</b><span>{t.myScore}</span></span>
+                {d.whiskybase && <a class="btn-ghost" href={d.whiskybase} rel="noopener" target="_blank">Whiskybase ↗</a>}
+              </div>
+            )}
+
+            <div>
+              <h2 class="label">{t.bottleDetails}</h2>
+              <dl class="rows">
+                {sources.length > 0 && <div class="row"><dt>{t.f.distillery}</dt><dd>{sources.map((s, i) => <>{i > 0 && ' + '}<a href={tagUrl(s.kind, s.name, lang)}>{s.name}</a>{s.kind === 'secret' && <small class="row-hint"> ({t.secretHint})</small>}</>)}</dd></div>}
+                {d.vintage && <div class="row"><dt>{t.f.vintage}</dt><dd>{d.vintage}{d.distilled && <> ({t.f.distilled} {d.distilled})</>}</dd></div>}
+                {d.bottled && <div class="row"><dt>{t.f.bottled}</dt><dd>{d.bottled}{d.age != null && <> · {ageLabel(lang, d.age)}</>}</dd></div>}
+                {!d.bottled && d.age != null && <div class="row"><dt>{t.f.age}</dt><dd>{ageLabel(lang, d.age)}</dd></div>}
+                {d.bottler && <div class="row"><dt>{t.f.bottler}</dt><dd><a href={tagUrl('bottler', bottlerGroup(d.bottler), lang)}>{d.bottler}</a></dd></div>}
+                {d.abv != null && <div class="row"><dt>{t.f.abv}</dt><dd>{fmt(lang, d.abv)}%</dd></div>}
+                {l.cask && <div class="row"><dt>{t.f.cask}</dt><dd>{l.cask}</dd></div>}
+                {d.bottles && <div class="row"><dt>{t.f.bottles}</dt><dd>{d.bottles}{d.unchillFiltered && <> · {t.f.unchill}</>}</dd></div>}
+                {l.volume && <div class="row"><dt>{t.f.volume}</dt><dd>{l.volume}</dd></div>}
+                {regions.length > 0 && <div class="row"><dt>{t.f.region}</dt><dd>{regions.map((r, i) => <>{i > 0 && ' + '}<a href={tagUrl('region', r, lang)}>{tagLabel('region', r, lang)}</a></>)}</dd></div>}
+              </dl>
+            </div>
+
+            <div class="post-tags" data-pagefind-ignore>
+              {sources.map((s) => <a class="chip" href={tagUrl(s.kind, s.name, lang)}>#{s.name}</a>)}
+              {regions.map((r) => <a class="chip" href={tagUrl('region', r, lang)}>#{tagLabel('region', r, lang)}</a>)}
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section class="post-plain">
+          <span class="eyebrow">{t.other} · <time datetime={dateStr}>{dateStr}</time></span>
+          <h1 class="page-title">{l.title}</h1>
+          <div class="post-photo">
+            <Photo src={d.photo} alt={l.photoAlt} widths={[400, 800, 1200]} sizes="(max-width: 760px) 100vw, 720px" loading="eager" fetchpriority="high" data-pagefind-meta="image[src], image_alt[alt]" />
+          </div>
+          <div class="post-tags" data-pagefind-ignore>
+            <a class="chip" href={routes.other[lang]}>#{t.other}</a>
+          </div>
+        </section>
+      )}
+
+      <article class="article">
+        <Content />
+      </article>
+    </div>
+
+    <Follow lang={lang} />
+
+    <nav class="post-nav">
+      <span>{newer && <a href={postUrl(lang, newer.slug)}>← {loc(newer, lang).title}</a>}</span>
+      <span>{older && <a href={postUrl(lang, older.slug)}>{loc(older, lang).title} →</a>}</span>
+    </nav>
+  </main>
+</Base>

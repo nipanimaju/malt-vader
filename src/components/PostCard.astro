@@ -1,0 +1,42 @@
+---
+import Photo from './Photo.astro';
+import { isBottle, asList, loc, postUrl, slugify, tagLabel, type Post } from '../lib/posts';
+import { fmt, ui, type Lang } from '../lib/i18n';
+
+interface Props { post: Post; lang: Lang }
+const { post, lang } = Astro.props;
+const d = post.data;
+const l = loc(post, lang);
+const t = ui[lang];
+const bottle = isBottle(post);
+const regions = asList<string>(d.region);
+const regionLabels = regions.map((r) => tagLabel('region', r, lang));
+---
+<a
+  class="card"
+  href={postUrl(lang, post.slug)}
+  data-date={d.date.valueOf()}
+  data-score={d.score ?? ''}
+  data-regions={regions.map(slugify).join(' ')}
+  data-title={l.title}
+>
+  <div class="card-img">
+    <Photo src={d.photo} alt={l.photoAlt} widths={[400, 800]} sizes="(max-width: 760px) 100vw, 570px" />
+    {bottle && d.score != null && <span class="card-score">{fmt(lang, d.score)} / 100</span>}
+  </div>
+  <div class="card-body">
+    <small>{bottle ? [d.bottler, regionLabels.join(' · ')].filter(Boolean).join(' · ') : t.other}</small>
+    <h3>{l.title}</h3>
+    {bottle && d.abv != null && <p>{fmt(lang, d.abv)}%{l.cask && <> · {l.cask}</>}</p>}
+    {!bottle && <p>{l.excerpt}</p>}
+    <div class="card-chips">
+      {bottle
+        ? <>
+            {asList(d.distillery).map((n) => <span class="chip">#{n}</span>)}
+            {d.secret && <span class="chip">#{d.secret}</span>}
+            {regionLabels.map((n) => <span class="chip">#{n}</span>)}
+          </>
+        : <span class="chip">#{t.other}</span>}
+    </div>
+  </div>
+</a>

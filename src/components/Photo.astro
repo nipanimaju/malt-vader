@@ -1,0 +1,21 @@
+---
+// Zdjęcie wpisu: dla plików z src/assets generuje srcset i wymiary (brak skakania układu),
+// dla pozostałych zwykły <img>.
+import type { ImageMetadata } from 'astro';
+import type { HTMLAttributes } from 'astro/types';
+import { Image } from 'astro:assets';
+import { resolvePhoto } from '../lib/images';
+
+interface Props extends Omit<HTMLAttributes<'img'>, 'src' | 'width' | 'height'> {
+  src: string | ImageMetadata;
+  alt: string;
+  widths?: number[];
+  sizes?: string;
+}
+const { src, alt, widths = [400, 800, 1200], sizes = '100vw', loading = 'lazy', ...rest } = Astro.props;
+const asset = typeof src === 'string' ? resolvePhoto(src) : src;
+const ws = typeof asset === 'string' ? [] : [...new Set(widths.map((w) => Math.min(w, asset.width)))];
+---
+{typeof asset === 'string'
+  ? <img src={asset} alt={alt} loading={loading} decoding="async" {...rest} />
+  : <Image src={asset} alt={alt} widths={ws} sizes={sizes} loading={loading} decoding="async" {...rest} />}

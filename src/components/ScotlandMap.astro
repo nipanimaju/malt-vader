@@ -1,0 +1,45 @@
+---
+import map from '../lib/scotland-map.json';
+import { tagUrl } from '../lib/posts';
+import { countPosts, ui, SCOTTISH, type Lang } from '../lib/i18n';
+
+interface Props { counts: Record<string, number>; lang: Lang }
+const { counts, lang } = Astro.props;
+const zones = map.zones as Record<string, { d: string; lx: number; ly: number; lx_u: number; ly_u: number; ax_u: number; ay_u: number }>;
+const right = new Set(['speyside', 'lowlands']);
+const regions = SCOTTISH.map((name) => ({ name, k: name.toLowerCase(), n: counts[name] ?? 0, href: tagUrl('region', name, lang) }));
+---
+<div class="scot-map" data-scotmap>
+  <svg viewBox={`0 0 ${map.w} ${map.h}`} role="img" aria-label={ui[lang].regionsMapLabel}>
+    {regions.map((r) => {
+      const body = <path class={`zone${r.n ? ' has' : ''}`} d={zones[r.k].d} />;
+      return r.n
+        ? <a class="zone-link" data-z={r.k} data-k={r.k} href={r.href} aria-label={`${r.name} (${r.n})`}>{body}</a>
+        : <g data-k={r.k}>{body}</g>;
+    })}
+    {regions.map((r) => <>
+      <line class="lead" x1={zones[r.k].lx_u} y1={zones[r.k].ly_u} x2={zones[r.k].ax_u} y2={zones[r.k].ay_u} />
+      <circle class="dot" cx={zones[r.k].ax_u} cy={zones[r.k].ay_u} r="3" />
+    </>)}
+  </svg>
+  {regions.map((r) => {
+    const style = `left:${zones[r.k].lx}%;top:${zones[r.k].ly}%`;
+    const inner = <><span>{r.name}</span><small>{countPosts(lang, r.n)}</small></>;
+    const cls = `maplabel${right.has(r.k) ? ' r' : ''}${r.n ? '' : ' zero'}`;
+    return r.n
+      ? <a class={cls} style={style} data-z={r.k} href={r.href} tabindex="-1" aria-hidden="true">{inner}</a>
+      : <span class={cls} style={style}>{inner}</span>;
+  })}
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-scotmap]').forEach((root) => {
+    root.querySelectorAll<HTMLElement>('[data-z]').forEach((el) => {
+      const k = el.dataset.z;
+      const on = (v: boolean) => root.querySelectorAll(`[data-z="${k}"]`).forEach((e) => e.classList.toggle('on', v));
+      el.addEventListener('mouseenter', () => on(true));
+      el.addEventListener('mouseleave', () => on(false));
+      el.addEventListener('focus', () => on(true));
+      el.addEventListener('blur', () => on(false));
+    });
+  });
+</script>

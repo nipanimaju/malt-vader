@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { getPosts, groupBy, loc, tagSlug, tagUrl } from '../lib/posts';
+import { distPhoto } from '../lib/images';
+import { alt, countPosts, routes, ui, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const tags = groupBy(await getPosts(), 'distillery', lang).map((g) => {
+  const best = [...g.posts].sort((a, b) => (b.data.score ?? 0) - (a.data.score ?? 0))[0];
+  const own = distPhoto(tagSlug('distillery', g.name, lang));
+  return { ...g, photo: own ?? best.data.photo, alt: own ? `${g.name} Distillery` : loc(best, lang).photoAlt };
+});
+---
+<Base lang={lang} alternates={alt('distillery')} title={t.titles.distillery} description={t.distilleriesLead}>
+  <main class="wrap">
+    <h1 class="page-title">{t.nav.distillery}</h1>
+    <p class="page-lead">{t.distilleriesLead}</p>
+    <div class="dist-grid">
+      {tags.map((g) => (
+        <a class="dist-card" href={tagUrl('distillery', g.name, lang)}>
+          <Photo src={g.photo} alt={g.alt} widths={[400, 800]} sizes="(max-width: 640px) 50vw, (max-width: 960px) 33vw, 290px" />
+          <span class="cap"><b>{g.name}</b><small>{countPosts(lang, g.posts.length)}</small></span>
+        </a>
+      ))}
+    </div>
+    <p class="secret-link"><a class="btn-ghost" href={routes.secret[lang]}>{t.secretLink}</a></p>
+  </main>
+</Base>

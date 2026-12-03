@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import { SOCIAL_LINKS, SOCIAL_NAME } from '../lib/site';
+import { ui, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang];
+---
+{SOCIAL_LINKS.length > 0 && (
+  <aside class="follow-box" aria-label={t.follow}>
+    <p class="follow-lead">{t.followLead}</p>
+    <div class="follow-links">
+      {SOCIAL_LINKS.map(([k, url]) => (
+        <a class="follow-link" href={url} rel="noopener me" target="_blank" aria-label={SOCIAL_NAME[k]} title={SOCIAL_NAME[k]}><Icon name={k} size={20} /><span>{SOCIAL_NAME[k]}</span></a>
+      ))}
+    </div>
+  </aside>
+)}

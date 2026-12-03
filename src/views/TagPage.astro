@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { isIndexable, loc, scoreStats, tagLabel, tagUrl, type Tag } from '../lib/posts';
+import { countPosts, fmt, routes, ui, type Lang } from '../lib/i18n';
+import { ogPostPath } from '../lib/og';
+
+interface Props { tag: Tag; lang: Lang }
+const { tag, lang } = Astro.props;
+const t = ui[lang];
+const name = tagLabel(tag.kind, tag.name, lang);
+const alternates = { pl: tagUrl(tag.kind, tag.name, 'pl'), en: tagUrl(tag.kind, tag.name, 'en') };
+const { avg, best } = scoreStats(tag.posts);
+const bestLabel = best && `${loc(best, lang).title} (${fmt(lang, best.data.score!)}/100)`;
+const count = countPosts(lang, tag.posts.length);
+const lead = [count, avg != null && `${t.avgScore} ${fmt(lang, avg)}`].filter(Boolean).join(' · ');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Malt Vader', item: new URL(routes.home[lang], Astro.site).href },
+    { '@type': 'ListItem', position: 2, name: t.nav[tag.kind], item: new URL(routes[tag.kind][lang], Astro.site).href },
+    { '@type': 'ListItem', position: 3, name },
+  ],
+};
+---
+<Base
+  lang={lang}
+  alternates={alternates}
+  title={t.tagTitle(name)}
+  description={t.tagDesc(name, count, bestLabel)}
+  image={ogPostPath(best ?? tag.posts[0], lang)}
+  noindex={!isIndexable(tag)}
+  jsonLd={jsonLd}
+>
+  <main class="wrap">
+    <a class="back back-top" href={routes[tag.kind][lang]}>← {t.nav[tag.kind]}</a>
+    <h1 class="page-title page-title-tight">{name}</h1>
+    <p class="page-lead">{lead}</p>
+    <PostList posts={tag.posts} lang={lang} />
+  </main>
+</Base>

@@ -1,0 +1,57 @@
+---
+// Potwierdzenie pełnoletności. Odpowiedź „tak” jest zapamiętana w localStorage (`mv-age`), bez cookies.
+// Czy modal pokazać, decyduje skrypt w <head> Base.astro (klasa `age-ok` na <html>), zanim strona się narysuje,
+// więc treść nie mignie. Bez JavaScriptu (i dla robotów bez JS) modal się nie pokazuje: treść zostaje dostępna dla SEO.
+import { ui, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const t = ui[Astro.props.lang].age;
+---
+<div class="age-gate" id="age-gate" role="dialog" aria-modal="true" aria-labelledby="age-title" aria-describedby="age-lead" data-pagefind-ignore>
+  <div class="age-card">
+    <p class="age-brand">Malt <em>Vader</em></p>
+    <div class="age-ask">
+      <h2 id="age-title">{t.title}</h2>
+      <p id="age-lead">{t.lead}</p>
+      <div class="age-actions">
+        <button type="button" class="btn" data-age="yes">{t.yes}</button>
+        <button type="button" class="btn-ghost" data-age="no">{t.no}</button>
+      </div>
+      <p class="age-note">{t.note}</p>
+    </div>
+    <div class="age-denied" hidden>
+      <h2>{t.deniedTitle}</h2>
+      <p>{t.denied}</p>
+      <button type="button" class="btn-ghost" data-age="back">{t.back}</button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  // Po wczytaniu całego <body> (modal stoi na jego początku, reszta strony jeszcze nie istnieje).
+  // Do tego czasu modal i tak już zasłania stronę – pokazuje go CSS.
+  document.addEventListener('DOMContentLoaded', function () {
+    var root = document.documentElement, gate = document.getElementById('age-gate');
+    if (!gate || root.classList.contains('age-ok')) { if (gate) gate.remove(); return; }
+    var ask = gate.querySelector('.age-ask'), denied = gate.querySelector('.age-denied');
+    // Reszta strony jest niedostępna (klawiatura, czytniki ekranu), dopóki modal jest otwarty.
+    var others = Array.prototype.filter.call(document.body.children, function (el) { return el !== gate && el.tagName !== 'SCRIPT'; });
+    others.forEach(function (el) { el.inert = true; });
+    gate.querySelector('[data-age="yes"]').focus();
+    gate.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-age]');
+      if (!b) return;
+      var a = b.getAttribute('data-age');
+      if (a === 'yes') {
+        try { localStorage.setItem('mv-age', '1'); } catch (err) {}
+        root.classList.add('age-ok');
+        others.forEach(function (el) { el.inert = false; });
+        gate.remove();
+      } else {
+        ask.hidden = a === 'no';
+        denied.hidden = a !== 'no';
+        gate.querySelector(a === 'no' ? '[data-age="back"]' : '[data-age="yes"]').focus();
+      }
+    });
+  });
+</script>

@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPosts, groupBy, OB, tagLabel, tagUrl } from '../lib/posts';
+import { alt, ui, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const tags = groupBy(await getPosts(), 'bottler', lang);
+const ob = tags.find((g) => g.name === OB);
+const independent = tags.filter((g) => g.name !== OB);
+---
+<Base lang={lang} alternates={alt('bottler')} title={t.titles.bottler} description={t.bottlersLead}>
+  <main class="wrap">
+    <h1 class="page-title">{t.nav.bottler}</h1>
+    <p class="page-lead">{t.bottlersLead}</p>
+    {ob && (
+      <div class="tag-list tag-list-flush">
+        <a class="tagbox tagbox-accent" href={tagUrl('bottler', OB, lang)}>{tagLabel('bottler', OB, lang)}<small>· {ob.posts.length}</small></a>
+      </div>
+    )}
+    <h2 class="sec-title">{lang === 'pl' ? 'Bottlerzy niezależni' : 'Independent bottlers'}</h2>
+    <div class="tag-list tag-list-flush">
+      {independent.map((g) => <a class="tagbox" href={tagUrl('bottler', g.name, lang)}>{g.name}<small>· {g.posts.length}</small></a>)}
+    </div>
+  </main>
+</Base>

@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import { alt, routes, ui } from '../lib/i18n';
+---
+<Base lang="pl" alternates={alt('home')} title={ui.pl.notFound} description={ui.pl.notFoundDesc} noindex>
+  <main class="wrap notfound">
+    <span class="eyebrow">404</span>
+    <h1 class="page-title">{ui.pl.notFound}</h1>
+    <p class="page-lead">{ui.pl.notFoundLead}</p>
+    <p class="notfound-links">
+      <a class="btn" href={routes.home.pl}>{ui.pl.backHome}</a>
+      <a class="btn-ghost" href={routes.search.pl}>{ui.pl.search}</a>
+    </p>
+    <p class="page-lead" lang="en">{ui.en.notFound}. <a href={routes.home.en}>{ui.en.backHome} →</a></p>
+  </main>
+</Base>

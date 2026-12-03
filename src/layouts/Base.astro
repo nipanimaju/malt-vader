@@ -1,0 +1,167 @@
+---
+import '@fontsource/space-grotesk/latin-400.css';
+import '@fontsource/space-grotesk/latin-ext-400.css';
+import '@fontsource/space-grotesk/latin-500.css';
+import '@fontsource/space-grotesk/latin-ext-500.css';
+import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/space-grotesk/latin-ext-700.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource/ibm-plex-mono/latin-ext-500.css';
+import '@fontsource/lora/latin-400.css';
+import '@fontsource/lora/latin-ext-400.css';
+import '@fontsource/lora/latin-600.css';
+import '@fontsource/lora/latin-ext-600.css';
+import '@fontsource/lora/latin-400-italic.css';
+import '@fontsource/lora/latin-ext-400-italic.css';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import AgeGate from '../components/AgeGate.astro';
+import { routes, ui, htmlLang, ogLocale, otherLang, type Lang, type Alternates } from '../lib/i18n';
+import { OG_SIZE, ogDefaultPath } from '../lib/og';
+import { SOCIAL_LINKS as social, SOCIAL_NAME as socialName, SITE_NAME } from '../lib/site';
+
+interface Props {
+  lang: Lang;
+  alternates: Alternates;
+  title?: string;
+  description?: string;
+  /** Ścieżka karty og:image (np. ogPostPath(post, lang)); bez niej – karta ogólna bloga. */
+  image?: string;
+  type?: 'website' | 'article';
+  published?: Date;
+  /** Jeden obiekt lub kilka (np. Review + BreadcrumbList). */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** noindex, follow – strona dostępna, ale poza indeksem Google (i poza sitemap). */
+  noindex?: boolean;
+}
+const { lang, alternates, title, description, image, type = 'website', published, jsonLd, noindex = false } = Astro.props;
+const t = ui[lang];
+const other = otherLang(lang);
+const fullTitle = title ? `${title} · ${SITE_NAME}` : t.homeTitle;
+/** Opis do ~160 znaków, cięty na granicy słowa. */
+const clip = (s: string, max = 160) => (s.length <= max ? s : `${s.slice(0, s.lastIndexOf(' ', max - 1)).replace(/[\s,.;:–-]+$/, '')}…`);
+const desc = clip(description ?? t.siteDescription);
+const abs = (p: string) => new URL(p, Astro.site).href;
+const canonical = abs(alternates[lang]);
+
+// Obrazek do udostępnień: karta 1200×630 z src/pages/og/ – wpisu (podaje widok) albo ogólna bloga.
+const ogImage = abs(image ?? ogDefaultPath(lang));
+const ogAlt = image ? (title ?? SITE_NAME) : `${SITE_NAME} – ${t.siteTagline}`;
+
+const path = Astro.url.pathname;
+const home = routes.home[lang];
+const cur = (href: string) =>
+  (href === home ? path === home || path.startsWith(routes.post[lang]) : path.startsWith(href)) ? 'page' : undefined;
+const nav = (['home', 'distillery', 'region', 'bottler', 'top20', 'other', 'about'] as const).map((k) => ({ href: routes[k][lang], label: t.nav[k] }));
+const ld = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={htmlLang[lang]} href={canonical} />
+    <link rel="alternate" hreflang={htmlLang[other]} href={abs(alternates[other])} />
+    <link rel="alternate" hreflang="x-default" href={abs(alternates.pl)} />
+    <link rel="alternate" type="application/rss+xml" title={t.rssTitle} href={routes.rss[lang]} />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    <meta property="og:locale:alternate" content={ogLocale[other]} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(OG_SIZE.width)} />
+    <meta property="og:image:height" content={String(OG_SIZE.height)} />
+    <meta property="og:image:alt" content={ogAlt} />
+    {published && <meta property="article:published_time" content={published.toISOString()} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {ld && <script type="application/ld+json" set:html={ld} />}
+    <script is:inline>(function (r) { r.classList.add('js'); try { if (localStorage.getItem('mv-age') === '1') r.classList.add('age-ok'); } catch (e) {} })(document.documentElement);</script>
+  </head>
+  <body>
+    <AgeGate lang={lang} />
+    <header class="site-header" id="site-header">
+      <div class="wrap">
+        <a class="brand" href={home}>
+          <span>
+            <strong>Malt <em>Vader</em></strong>
+            <small>{t.siteTagline}</small>
+          </span>
+        </a>
+        <button class="burger" type="button" aria-label={t.menu} aria-expanded="false" aria-controls="site-nav"><span></span><span></span><span></span></button>
+        <nav class="nav" id="site-nav">
+          {nav.map((n, i) => <a href={n.href} aria-current={cur(n.href)} style={`--i:${i}`}>{n.label}</a>)}
+          <a class="nav-search" href={routes.search[lang]} aria-current={cur(routes.search[lang])} style={`--i:${nav.length}`} aria-label={t.search} title={t.search}>
+            <Icon name="search" /><span class="nav-search-label">{t.search}</span>
+          </a>
+          <span class="lang" role="group" aria-label={t.language} style={`--i:${nav.length + 1}`}>
+            <a href={alternates.pl} hreflang="pl" lang="pl" aria-current={lang === 'pl' ? 'true' : undefined}>PL</a>
+            <a href={alternates.en} hreflang="en" lang="en" aria-current={lang === 'en' ? 'true' : undefined}>EN</a>
+          </span>
+          {social.length > 0 && (
+            <span class="nav-social" style={`--i:${nav.length + 2}`}>
+              {social.map(([k, url]) => <a href={url} rel="noopener me" target="_blank" aria-label={socialName[k]} title={socialName[k]}><Icon name={k} size={22} /></a>)}
+            </span>
+          )}
+        </nav>
+      </div>
+    </header>
+
+    <slot />
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>{SITE_NAME} · {t.footerNote}<span class="visits" id="visits" data-src="/api/licznik.php" data-locale={htmlLang[lang]} hidden> · {t.visits}: <b></b></span></span>
+        <span class="footer-links">
+          <a href={routes.glossary[lang]}>{lang === 'pl' ? 'Słowniczek' : 'Glossary'}</a>
+          <a href={routes.rss[lang]} class="footer-icon" aria-label="RSS"><Icon name="rss" size={16} /> RSS</a>
+        </span>
+        {social.length > 0 && (
+          <span class="social" aria-label={t.follow}>
+            {social.map(([k, url]) => <a href={url} rel="noopener me" target="_blank" aria-label={socialName[k]} title={socialName[k]}><Icon name={k} /></a>)}
+          </span>
+        )}
+        <span>Powered by The Whiskynaut</span>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (function () {
+        var h = document.getElementById('site-header'), b = h.querySelector('.burger'), root = document.documentElement;
+        function set(o) { h.classList.toggle('open', o); root.classList.toggle('menu-open', o); b.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+        b.addEventListener('click', function () { set(!h.classList.contains('open')); });
+        h.querySelectorAll('.nav a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+        window.matchMedia('(min-width: 761px)').addEventListener('change', function (m) { if (m.matches) set(false); });
+      })();
+      // Licznik odwiedzin (public/api/licznik.php, działa tylko na hostingu z PHP).
+      // Jedna przeglądarka dolicza się najwyżej raz na dobę; w dev/preview licznik po prostu się nie pokazuje.
+      (function () {
+        var el = document.getElementById('visits');
+        if (!el || !window.fetch) return;
+        var key = 'mv-visit', today = new Date().toISOString().slice(0, 10), count = false;
+        try { count = localStorage.getItem(key) !== today; } catch (e) {}
+        fetch(el.getAttribute('data-src'), { method: count ? 'POST' : 'GET', cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j || typeof j.count !== 'number') return;
+            el.querySelector('b').textContent = j.count.toLocaleString(el.getAttribute('data-locale'));
+            el.hidden = false;
+            if (count) try { localStorage.setItem(key, today); } catch (e) {}
+          })
+          .catch(function () {});
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import ScotlandMap from '../components/ScotlandMap.astro';
+import { getPosts, groupBy, tagLabel, tagUrl } from '../lib/posts';
+import { alt, ui, SCOTTISH, type Lang, type Region } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const tags = groupBy(await getPosts(), 'region', lang);
+const isScottish = (n: string) => SCOTTISH.includes(n as Region);
+const counts = Object.fromEntries(tags.filter((g) => isScottish(g.name)).map((g) => [g.name, g.posts.length]));
+const other = tags.filter((g) => !isScottish(g.name));
+---
+<Base lang={lang} alternates={alt('region')} title={t.titles.region} description={t.regionsLead}>
+  <main class="wrap">
+    <h1 class="page-title">{t.nav.region}</h1>
+    <p class="page-lead">{t.regionsLead}</p>
+    <ScotlandMap counts={counts} lang={lang} />
+    {other.length > 0 && (
+      <>
+        <h2 class="sec-title">{t.other}</h2>
+        <div class="tag-list tag-list-flush">
+          {other.map((g) => <a class="tagbox" href={tagUrl('region', g.name, lang)}>{tagLabel('region', g.name, lang)}<small>· {g.posts.length}</small></a>)}
+        </div>
+      </>
+    )}
+  </main>
+</Base>

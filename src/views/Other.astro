@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts, isBottle } from '../lib/posts';
+import { alt, ui, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const posts = (await getPosts()).filter((p) => !isBottle(p));
+---
+<Base lang={lang} alternates={alt('other')} title={t.titles.other} description={t.otherLead}>
+  <main class="wrap">
+    <h1 class="page-title">{t.nav.other}</h1>
+    <p class="page-lead">{t.otherLead}</p>
+    <PostList posts={posts} lang={lang} />
+  </main>
+</Base>

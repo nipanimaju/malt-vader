@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import Photo from '../components/Photo.astro';
+import { asList, getPosts, groupBy, isBottle, loc, postUrl, tagLabel, tagUrl } from '../lib/posts';
+import { alt, countPosts, fmt, routes, ui, type Lang } from '../lib/i18n';
+import { SITE_NAME, SOCIAL_LINKS } from '../lib/site';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const posts = await getPosts();
+const latest = posts.find(isBottle);
+const l = latest && loc(latest, lang);
+const heroMeta = latest
+  ? [latest.data.bottler, ...asList<string>(latest.data.region).map((r) => tagLabel('region', r, lang))].filter(Boolean).join(' · ')
+  : '';
+const distilleries = groupBy(posts, 'distillery', lang);
+const regions = groupBy(posts, 'region', lang);
+const site = Astro.site!;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  url: new URL(routes.home[lang], site).href,
+  inLanguage: lang,
+  publisher: { '@type': 'Organization', name: SITE_NAME, sameAs: SOCIAL_LINKS.map(([, u]) => u) },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${new URL(routes.search[lang], site).href}?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+<Base lang={lang} alternates={alt('home')} jsonLd={jsonLd}>
+  {latest && l && (
+    <section class="wrap hero">
+      <div class="hero-text">
+        <span class="eyebrow">{t.latestPost}</span>
+        <h1>{l.title}</h1>
+        <p class="meta">
+          {heroMeta}<br />
+          {[l.cask, latest.data.abv != null && `${fmt(lang, latest.data.abv)}%`].filter(Boolean).join(' · ')}
+        </p>
+        <p class="lead">{l.excerpt}</p>
+        <div class="hero-actions">
+          <a class="btn" href={postUrl(lang, latest.slug)}>{t.readPost}</a>
+          {latest.data.score != null && <span class="hero-score"><b>{fmt(lang, latest.data.score)}</b><span>/ 100</span></span>}
+        </div>
+      </div>
+      <a class="hero-photo" href={postUrl(lang, latest.slug)} tabindex="-1" aria-hidden="true">
+        <Photo src={latest.data.photo} alt={l.photoAlt} widths={[400, 800, 1200]} sizes="(max-width: 900px) 100vw, 570px" loading="eager" fetchpriority="high" />
+        {latest.data.score != null && <span class="badge"><b>{fmt(lang, latest.data.score)}</b><span>/ 100</span></span>}
+      </a>
+    </section>
+  )}
+
+  <section class="wrap section">
+    <div class="section-head">
+      <h2 class="label">{t.latestPosts}</h2>
+      <span class="label">{countPosts(lang, posts.length)}</span>
+    </div>
+    <PostList posts={posts} lang={lang} filters />
+  </section>
+
+  <section class="wrap section two-col">
+    <div>
+      <h2 class="label">{t.nav.distillery}</h2>
+      <div class="tag-list">
+        {distilleries.map((g) => <a class="tagbox" href={tagUrl('distillery', g.name, lang)}>{g.name}<small>· {g.posts.length}</small></a>)}
+      </div>
+    </div>
+    <div>
+      <h2 class="label">{t.nav.region}</h2>
+      <div class="tag-list">
+        {regions.map((g) => <a class="tagbox" href={tagUrl('region', g.name, lang)}>{tagLabel('region', g.name, lang)}<small>· {g.posts.length}</small></a>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <div class="about">
+      <p>{t.aboutTeaser}</p>
+      <a class="btn-ghost" href={routes.about[lang]}>{t.aboutLink}</a>
+    </div>
+  </section>
+</Base>

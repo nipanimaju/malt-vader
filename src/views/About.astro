@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import Follow from '../components/Follow.astro';
+import { alt, routes, ui, type Lang } from '../lib/i18n';
+import pawel from '../assets/img/pawel.webp';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const pl = lang === 'pl';
+const description = pl
+  ? 'Cześć, tu Paweł: kolekcjoner whisky, prowadzący degustacje i masterclassy, bywalec festiwali w całej Europie i twórca The Whiskynaut.'
+  : 'Hi, I’m Paweł: whisky collector, tasting and masterclass host, regular at festivals across Europe and the man behind The Whiskynaut.';
+const photoAlt = pl ? 'Paweł z kieliszkiem whisky na tle alembików w destylarni' : 'Paweł holding a glass of whisky in front of the stills at a distillery';
+---
+<Base lang={lang} alternates={alt('about')} title={t.nav.about} description={description}>
+  <main class="wrap">
+    <h1 class="page-title">{t.nav.about}</h1>
+    <div class="about-page">
+      <figure class="about-photo">
+        <Photo src={pawel} alt={photoAlt} widths={[400, 800]} sizes="(max-width: 760px) 100vw, 360px" loading="eager" />
+      </figure>
+      <div class="article article-flush">
+        {pl ? (
+          <>
+            <p class="about-hello">Cześć! Nazywam się Paweł.</p>
+            <p>Od około pięciu lat zajmuję się starzonymi alkoholami, a przede wszystkim <strong>whisky</strong>. Z ciekawości zrobiła się pasja, z pasji kolekcja, a z kolekcji potrzeba, żeby o tym wszystkim opowiadać. Tak powstał Malt Vader.</p>
+            <p>Prowadzę <strong>degustacje i masterclassy</strong>, a na festiwalach whisky w całej Europie bywam regularnie. Jeśli mnie na którymś zobaczysz, śmiało podejdź pogadać.</p>
+            <p>Od niedawna sam też butelkuję whisky, pod nazwą <strong>The Whiskynaut</strong>.</p>
+            <h2 class="about-h2">Co tu znajdziesz</h2>
+            <ul class="about-list">
+              <li><a href={routes.home.pl}>Oceny butelek</a>, które wpadły w moje ręce: notatka z degustacji, trochę o destylarni i beczce, na końcu ocena.</li>
+              <li><a href={routes.other.pl}>Relacje</a> z festiwali, degustacji i eventów.</li>
+              <li>Nowości, newsy i wiedzę ze świata whisky, podane w przystępnej formie.</li>
+            </ul>
+          </>
+        ) : (
+          <>
+            <p class="about-hello">Hi! My name is Paweł.</p>
+            <p>For about five years I’ve been into aged spirits, above all <strong>whisky</strong>. Curiosity turned into a passion, the passion into a collection, and the collection into a need to talk about it. That’s how Malt Vader came about.</p>
+            <p>I host <strong>tastings and masterclasses</strong>, and I’m a regular at whisky festivals all over Europe. If you spot me at one, come over and say hi.</p>
+            <p>Recently I’ve also started bottling whisky myself, under the name <strong>The Whiskynaut</strong>.</p>
+            <h2 class="about-h2">What you’ll find here</h2>
+            <ul class="about-list">
+              <li><a href={routes.home.en}>Scores for the bottles</a> that land in my hands: a tasting note, a bit about the distillery and the cask, and a score at the end.</li>
+              <li><a href={routes.other.en}>Reports</a> from festivals, tastings and events.</li>
+              <li>News, new releases and whisky know-how, served in an accessible way.</li>
+            </ul>
+          </>
+        )}
+      </div>
+    </div>
+    <Follow lang={lang} />
+  </main>
+</Base>

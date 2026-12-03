@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Photo from '../components/Photo.astro';
+import { getPosts, isBottle, loc, postUrl } from '../lib/posts';
+import { alt, ageLabel, fmt, ui, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const posts = (await getPosts())
+  .flatMap((p) => (isBottle(p) && p.data.score != null ? [{ ...p, score: p.data.score }] : []))
+  .sort((a, b) => b.score - a.score || b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 20);
+---
+<Base lang={lang} alternates={alt('top20')} title={t.titles.top20} description={t.top20Lead}>
+  <main class="wrap">
+    <h1 class="page-title">Top 20</h1>
+    <p class="page-lead">{t.top20Lead}</p>
+    <table class="top-table">
+      <thead>
+        <tr>
+          <th>#</th><th></th>
+          <th>{t.top.whisky}</th>
+          <th>{t.top.vintage}</th>
+          <th>{t.top.age}</th>
+          <th class="bottler">{t.top.bottler}</th>
+          <th class="num">{t.top.score}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {posts.map((p, i) => {
+          const l = loc(p, lang);
+          const href = postUrl(lang, p.slug);
+          return (
+            <tr>
+              <td class="rank">{i + 1}</td>
+              <td class="thumb"><a href={href} tabindex="-1" aria-hidden="true"><Photo src={p.data.photo} alt="" widths={[96]} sizes="48px" /></a></td>
+              <td class="name"><a href={href}>{l.title}</a>{l.subtitle && <small>{l.subtitle}</small>}</td>
+              <td>{p.data.vintage ?? '–'}</td>
+              <td>{p.data.age != null ? ageLabel(lang, p.data.age) : '–'}</td>
+              <td class="bottler">{p.data.bottler ?? '–'}</td>
+              <td class="score">{fmt(lang, p.score)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </main>
+</Base>

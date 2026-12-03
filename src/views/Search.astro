@@ -1,0 +1,50 @@
+---
+// Wyszukiwarka Pagefind: indeks powstaje po `astro build` (skrypt build w package.json),
+// osobno dla stron PL i EN (po atrybucie lang na <html>).
+import Base from '../layouts/Base.astro';
+import { alt, ui, type Lang } from '../lib/i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = ui[lang];
+const translations = lang === 'pl'
+  ? {
+      placeholder: 'Szukaj we wpisach',
+      clear_search: 'Wyczyść',
+      load_more: 'Pokaż więcej wyników',
+      search_label: 'Szukaj na stronie',
+      zero_results: 'Brak wyników dla [SEARCH_TERM]',
+      many_results: '[COUNT] wyników dla [SEARCH_TERM]',
+      one_result: '[COUNT] wynik dla [SEARCH_TERM]',
+      alt_search: 'Brak wyników dla [SEARCH_TERM]. Wyniki dla [DIFFERENT_TERM]',
+      search_suggestion: 'Brak wyników dla [SEARCH_TERM]. Spróbuj innego hasła:',
+      searching: 'Szukam [SEARCH_TERM]…',
+    }
+  : undefined;
+---
+<Base lang={lang} alternates={alt('search')} title={t.search} description={t.searchLead} noindex>
+  <main class="wrap">
+    <h1 class="page-title">{t.search}</h1>
+    <p class="page-lead">{t.searchLead}</p>
+    <div id="search" class="search-box" data-translations={translations ? JSON.stringify(translations) : ''}></div>
+    <p class="search-dev" hidden>{t.searchDev}</p>
+  </main>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <script is:inline>
+    (function () {
+      var box = document.getElementById('search');
+      var s = document.createElement('script');
+      s.src = '/pagefind/pagefind-ui.js';
+      s.onload = function () {
+        var tr = box.getAttribute('data-translations');
+        var ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: true, resetStyles: false, translations: tr ? JSON.parse(tr) : undefined });
+        var q = new URLSearchParams(location.search).get('q');
+        if (q) ui.triggerSearch(q);
+        var input = box.querySelector('input');
+        if (input && !q) input.focus();
+      };
+      s.onerror = function () { document.querySelector('.search-dev').hidden = false; };
+      document.body.appendChild(s);
+    })();
+  </script>
+</Base>

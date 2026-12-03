@@ -1,0 +1,10 @@
+---
+import TagPage from '../../../views/TagPage.astro';
+import { tagPaths } from '../../../lib/paths';
+
+export function getStaticPaths() {
+  return tagPaths('secret', 'en');
+}
+const { tag } = Astro.props;
+---
+<TagPage tag={tag} lang="en" />

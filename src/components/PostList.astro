@@ -1,0 +1,111 @@
+---
+// Siatka wpisów z przyciskiem „Pokaż więcej” (20 na komputerze, 10 na telefonie)
+// i opcjonalnie filtrami: region, minimalna ocena, sortowanie. Wszystkie karty są w HTML
+// (dobrze dla wyszukiwarek), skrypt tylko ukrywa i porządkuje.
+import PostCard from './PostCard.astro';
+import { groupBy, slugify, tagLabel, type Post } from '../lib/posts';
+import { ui, type Lang } from '../lib/i18n';
+
+// `id` musi być stały (nie losowy): build ma dawać identyczny HTML, żeby `npm run deploy` wysyłał tylko zmienione strony.
+// Jedna lista na stronę, więc domyślna wartość wystarcza; przy dwóch listach na jednej stronie podaj własne id.
+interface Props { posts: Post[]; lang: Lang; filters?: boolean; id?: string }
+const { posts, lang, filters = false, id = 'post-list' } = Astro.props;
+const t = ui[lang];
+const regions = filters ? groupBy(posts, 'region', lang) : [];
+---
+<div class="plist" data-plist data-shown-tpl={t.shown}>
+  {filters && (
+    <div class="plist-filters">
+      <label>
+        <span>{t.filters.region}</span>
+        <select data-f="region">
+          <option value="">{t.filters.allRegions}</option>
+          {regions.map((r) => <option value={slugify(r.name)}>{tagLabel('region', r.name, lang)} ({r.posts.length})</option>)}
+        </select>
+      </label>
+      <label>
+        <span>{t.filters.score}</span>
+        <select data-f="min">
+          <option value="0">{t.filters.anyScore}</option>
+          <option value="85">85+</option>
+          <option value="88">88+</option>
+          <option value="90">90+</option>
+        </select>
+      </label>
+      <label>
+        <span>{t.filters.sort}</span>
+        <select data-f="sort">
+          <option value="new">{t.filters.newest}</option>
+          <option value="best">{t.filters.best}</option>
+          <option value="old">{t.filters.oldest}</option>
+          <option value="az">{t.filters.az}</option>
+        </select>
+      </label>
+      <span class="plist-count" data-count aria-live="polite"></span>
+    </div>
+  )}
+  <div class="grid" id={id}>
+    {posts.map((p) => <PostCard post={p} lang={lang} />)}
+  </div>
+  <p class="plist-empty" data-empty hidden>{t.noResults}</p>
+  <div class="plist-more">
+    <button type="button" class="btn-ghost" data-more aria-controls={id}>{t.showMore}</button>
+  </div>
+</div>
+
+<script>
+  const mq = matchMedia('(max-width: 760px)');
+  const step = () => (mq.matches ? 10 : 20);
+
+  document.querySelectorAll<HTMLElement>('[data-plist]').forEach((root) => {
+    const grid = root.querySelector<HTMLElement>('.grid')!;
+    const cards = [...grid.children] as HTMLElement[];
+    const more = root.querySelector<HTMLButtonElement>('[data-more]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]');
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+    const tpl = root.dataset.shownTpl ?? '';
+    const f = { region: '', min: 0, sort: 'new' };
+    let shown = step();
+
+    const num = (el: HTMLElement, k: string) => Number(el.dataset[k] || -1);
+    const cmp: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
+      new: (a, b) => num(b, 'date') - num(a, 'date'),
+      old: (a, b) => num(a, 'date') - num(b, 'date'),
+      best: (a, b) => num(b, 'score') - num(a, 'score') || num(b, 'date') - num(a, 'date'),
+      az: (a, b) => (a.dataset.title ?? '').localeCompare(b.dataset.title ?? '', document.documentElement.lang),
+    };
+
+    function apply(focusFrom = -1) {
+      const list = cards
+        .filter((c) => (!f.region || (c.dataset.regions ?? '').split(' ').includes(f.region)) && (!f.min || num(c, 'score') >= f.min))
+        .sort(cmp[f.sort]);
+      cards.forEach((c) => (c.hidden = true));
+      list.forEach((c, i) => {
+        grid.appendChild(c);
+        c.hidden = i >= shown;
+      });
+      more.hidden = list.length <= shown;
+      empty.hidden = list.length > 0;
+      if (count) count.textContent = tpl.replace('{shown}', String(Math.min(shown, list.length))).replace('{total}', String(list.length));
+      if (focusFrom >= 0) list[focusFrom]?.focus();
+    }
+
+    root.querySelectorAll<HTMLSelectElement>('[data-f]').forEach((sel) => {
+      sel.addEventListener('change', () => {
+        const k = sel.dataset.f as keyof typeof f;
+        if (k === 'min') f.min = Number(sel.value);
+        else f[k] = sel.value;
+        shown = step();
+        apply();
+      });
+    });
+    more.addEventListener('click', () => {
+      const from = shown;
+      shown += step();
+      apply(from);
+    });
+
+    root.classList.add('ready');
+    apply();
+  });
+</script>
