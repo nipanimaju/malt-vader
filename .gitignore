@@ -1,1 +1,16 @@
-node_modules
+# Zależności i pliki generowane – odtwarzane przez `npm install` / `npm run build`
+node_modules/
+dist/
+.astro/
+
+# Dane logowania FTP – NIGDY do repozytorium (wzór bez haseł: .env.example)
+.env
+.env.*
+!.env.example
+
+# Stan ostatniego deployu na tym komputerze (scripts/deploy.mjs)
+.deploy-manifest.json
+
+# System / edytory
+.DS_Store
+Thumbs.db
