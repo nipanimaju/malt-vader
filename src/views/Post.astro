@@ -35,22 +35,22 @@ const author = { '@type': 'Person', name: AUTHOR, sameAs: SOCIAL_LINKS.map(([, u
 const jsonLd = bottle && d.score != null
   ? {
       '@context': 'https://schema.org',
-      '@type': 'Review',
-      name: l.title,
-      url,
-      inLanguage: lang,
-      datePublished: dateStr,
-      author,
-      publisher: { '@type': 'Organization', name: SITE_NAME },
+      '@type': 'Product',
+      name: [l.title, l.subtitle].filter(Boolean).join(' – '),
+      image: imageUrl,
+      category: 'Whisky',
       description: l.excerpt,
-      itemReviewed: {
-        '@type': 'Product',
-        name: [l.title, l.subtitle].filter(Boolean).join(' – '),
-        image: imageUrl,
-        category: 'Whisky',
-        ...(d.bottler && { brand: { '@type': 'Brand', name: d.bottler } }),
+      ...(d.bottler && { brand: { '@type': 'Brand', name: d.bottler } }),
+      review: {
+        '@type': 'Review',
+        name: l.title,
+        url,
+        inLanguage: lang,
+        datePublished: dateStr,
+        author,
+        publisher: { '@type': 'Organization', name: SITE_NAME },
+        reviewRating: { '@type': 'Rating', ratingValue: d.score, bestRating: 100, worstRating: 0 },
       },
-      reviewRating: { '@type': 'Rating', ratingValue: d.score, bestRating: 100, worstRating: 0 },
     }
   : {
       '@context': 'https://schema.org',
