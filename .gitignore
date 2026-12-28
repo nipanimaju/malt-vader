@@ -1,6 +1,6 @@
 # Zależności i pliki generowane – odtwarzane przez `npm install` / `npm run build`
 node_modules/
-dist/
+/dist/
 .astro/
 
 # Dane logowania FTP – NIGDY do repozytorium (wzór bez haseł: .env.example)
