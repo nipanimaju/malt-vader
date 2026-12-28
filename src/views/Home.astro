@@ -13,7 +13,7 @@ const posts = await getPosts();
 const latest = posts.find(isBottle);
 const l = latest && loc(latest, lang);
 const heroMeta = latest
-  ? [latest.data.bottler, ...asList<string>(latest.data.region).map((r) => tagLabel('region', r, lang))].filter(Boolean).join(' · ')
+  ? [latest.data.bottler, ...asList<string>(latest.data.region).map((r) => tagLabel('region', r, lang))].filter(Boolean).join(', ')
   : '';
 const distilleries = groupBy(posts, 'distillery', lang);
 const regions = groupBy(posts, 'region', lang);
@@ -36,11 +36,10 @@ const jsonLd = {
   {latest && l && (
     <section class="wrap hero">
       <div class="hero-text">
-        <span class="eyebrow">{t.latestPost}</span>
         <h1>{l.title}</h1>
         <p class="meta">
           {heroMeta}<br />
-          {[l.cask, latest.data.abv != null && `${fmt(lang, latest.data.abv)}%`].filter(Boolean).join(' · ')}
+          {[l.cask, latest.data.abv != null && `${fmt(lang, latest.data.abv)}%`].filter(Boolean).join(', ')}
         </p>
         <p class="lead">{l.excerpt}</p>
         <div class="hero-actions">
@@ -67,13 +66,13 @@ const jsonLd = {
     <div>
       <h2 class="label">{t.nav.distillery}</h2>
       <div class="tag-list">
-        {distilleries.map((g) => <a class="tagbox" href={tagUrl('distillery', g.name, lang)}>{g.name}<small>· {g.posts.length}</small></a>)}
+        {distilleries.map((g) => <a class="tagbox" href={tagUrl('distillery', g.name, lang)}>{g.name}<small>({g.posts.length})</small></a>)}
       </div>
     </div>
     <div>
       <h2 class="label">{t.nav.region}</h2>
       <div class="tag-list">
-        {regions.map((g) => <a class="tagbox" href={tagUrl('region', g.name, lang)}>{tagLabel('region', g.name, lang)}<small>· {g.posts.length}</small></a>)}
+        {regions.map((g) => <a class="tagbox" href={tagUrl('region', g.name, lang)}>{tagLabel('region', g.name, lang)}<small>({g.posts.length})</small></a>)}
       </div>
     </div>
   </section>

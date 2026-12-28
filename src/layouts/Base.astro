@@ -87,6 +87,22 @@ const ld = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {ld && <script type="application/ld+json" set:html={ld} />}
+    <script is:inline define:vars={{ pageLang: lang }}>
+      // Pierwsza wizyta: przeglądarka po polsku -> PL, każda inna -> EN. Wybór przełącznikiem PL/EN zostaje zapamiętany.
+      // Pomijamy boty, wejścia z wnętrza serwisu i osoby, które już wybrały język.
+      (function () {
+        try {
+          if (/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent)) return;
+          if (localStorage.getItem('mv-lang')) return;
+          if (document.referrer && new URL(document.referrer).host === location.host) return;
+          var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+          var want = /^pl\b/i.test(langs[0] || '') ? 'pl' : 'en';
+          if (want === pageLang) return;
+          var alt = document.querySelector('link[rel="alternate"][hreflang="' + want + '"]');
+          if (alt && alt.href) location.replace(alt.href + location.hash);
+        } catch (e) {}
+      })();
+    </script>
     <script is:inline>(function (r) { r.classList.add('js'); try { if (localStorage.getItem('mv-age') === '1') r.classList.add('age-ok'); } catch (e) {} })(document.documentElement);</script>
   </head>
   <body>
@@ -122,7 +138,7 @@ const ld = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
 
     <footer class="site-footer">
       <div class="wrap">
-        <span>{SITE_NAME} · {t.footerNote}<span class="visits" id="visits" data-src="/api/licznik.php" data-locale={htmlLang[lang]} hidden> · {t.visits}: <b></b></span></span>
+        <span>{SITE_NAME}, {t.footerNote}<span class="visits" id="visits" data-src="/api/licznik.php" data-locale={htmlLang[lang]} hidden>, {t.visits}: <b></b></span></span>
         <span class="footer-links">
           <a href={routes.glossary[lang]}>{lang === 'pl' ? 'Słowniczek' : 'Glossary'}</a>
           <a href={routes.rss[lang]} class="footer-icon" aria-label="RSS"><Icon name="rss" size={16} /> RSS</a>
@@ -145,6 +161,10 @@ const ld = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : undefined;
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
         window.matchMedia('(min-width: 761px)').addEventListener('change', function (m) { if (m.matches) set(false); });
       })();
+      // Zapamiętanie ręcznego wyboru języka (wyłącza automatyczne przekierowanie).
+      document.querySelectorAll('.lang a').forEach(function (a) {
+        a.addEventListener('click', function () { try { localStorage.setItem('mv-lang', a.getAttribute('hreflang')); } catch (e) {} });
+      });
       // Licznik odwiedzin (public/api/licznik.php, działa tylko na hostingu z PHP).
       // Jedna przeglądarka dolicza się najwyżej raz na dobę; w dev/preview licznik po prostu się nie pokazuje.
       (function () {

@@ -25,9 +25,9 @@ const regionLabels = regions.map((r) => tagLabel('region', r, lang));
     {bottle && d.score != null && <span class="card-score">{fmt(lang, d.score)} / 100</span>}
   </div>
   <div class="card-body">
-    <small>{bottle ? [d.bottler, regionLabels.join(' · ')].filter(Boolean).join(' · ') : t.other}</small>
+    <small>{bottle ? [d.bottler, regionLabels.join(', ')].filter(Boolean).join(', ') : t.other}</small>
     <h3>{l.title}</h3>
-    {bottle && d.abv != null && <p>{fmt(lang, d.abv)}%{l.cask && <> · {l.cask}</>}</p>}
+    {bottle && d.abv != null && <p>{fmt(lang, d.abv)}%{l.cask && <>, {l.cask}</>}</p>}
     {!bottle && <p>{l.excerpt}</p>}
     <div class="card-chips">
       {bottle

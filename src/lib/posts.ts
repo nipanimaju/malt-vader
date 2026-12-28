@@ -45,14 +45,17 @@ const enText = (s?: string) =>
     .replace(/\bminiatura\b/g, 'miniature')
     .replace(/(\d),(\d)/g, '$1.$2');
 
+/** Podtytuł bez kropek "·" (w plikach wpisów zostają jako separator, na stronie są przecinkami). */
+const commas = (s?: string) => s?.replace(/\s·\s/g, ', ');
+
 /** Pola wpisu w danym języku. */
 export function loc(p: Post, lang: Lang) {
   const d = p.data;
   if (lang === 'pl') {
-    return { title: d.title, subtitle: d.subtitle, excerpt: d.excerptPl, photoAlt: d.photoAlt, cask: d.cask, volume: d.volume };
+    return { title: d.title, subtitle: commas(d.subtitle), excerpt: d.excerptPl, photoAlt: d.photoAlt, cask: d.cask, volume: d.volume };
   }
   const title = d.titleEn ?? d.title;
-  const subtitle = d.subtitleEn ?? d.subtitle;
+  const subtitle = commas(d.subtitleEn ?? d.subtitle);
   return {
     title,
     subtitle,

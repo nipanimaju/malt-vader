@@ -151,8 +151,8 @@ const pageTitle = bottle && d.score != null ? `${baseTitle} – ${t.reviewSuffix
     <Follow lang={lang} />
 
     <nav class="post-nav">
-      <span>{newer && <a href={postUrl(lang, newer.slug)}>← {loc(newer, lang).title}</a>}</span>
-      <span>{older && <a href={postUrl(lang, older.slug)}>{loc(older, lang).title} →</a>}</span>
+      <span>{newer && <a href={postUrl(lang, newer.slug)}>{loc(newer, lang).title}</a>}</span>
+      <span>{older && <a href={postUrl(lang, older.slug)}>{loc(older, lang).title}</a>}</span>
     </nav>
   </main>
 </Base>
