@@ -14,4 +14,4 @@ And in the glass? Here are my impressions.
 
 **Finish.** Medium to long, initially sweet. Milk chocolate, nuts, and dried fruit. Finishing with wood, ground coffee, and a pinch of spice.
 
-<p class="closing"><span>My score: <strong>88.5/100</strong>.</span> <a href="https://www.whiskybase.com/whiskies/whisky/308531/dailuaine-2013-twn">This bottle on Whiskybase ↗</a></p>
+<p class="closing"><span>My score: <strong>88.5/100</strong>.</span> <a rel="noopener" target="_blank" href="https://www.whiskybase.com/whiskies/whisky/308531/dailuaine-2013-twn">This bottle on Whiskybase ↗</a></p>

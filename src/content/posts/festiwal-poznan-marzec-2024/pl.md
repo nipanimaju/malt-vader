@@ -5,7 +5,8 @@ titleEn: "Whisky festival in Poznań"
 subtitleEn: "March 2024"
 category: inne
 photo: "/img/festiwal-poznan-marzec-2024-1.webp"
-photoAlt: "Dwóch mężczyzn pozujących przed halą festiwalu w Poznaniu"
+photoAlt: "Samaroli Ageing Monography 1965 na festiwalu w Poznaniu"
+photoAltEn: "Samaroli Ageing Monography 1965 at the Poznań festival"
 date: 2024-03-02
 excerptPl: "Całkiem udany piątek, fajny festiwal w Poznaniu z dobrą selekcją whisky i rumów."
 excerptEn: "A pretty successful Friday, a nice festival in Poznań with a good selection of whisky and rum."

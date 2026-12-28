@@ -34,4 +34,4 @@ W kieliszku zaczyna się nietypowo, ale warto dać jej chwilę. Oto moje wrażen
 
 **Finisz.** Bardzo długi, ogrom suszonych owoców, czekolady i orzechów, odrobina tytoniu.
 
-<p class="closing"><span>Moja ocena: <strong>88/100</strong>.</span> <a href="https://www.whiskybase.com/whiskies/whisky/313861/2008-su">Ta butelka na Whiskybase ↗</a></p>
+<p class="closing"><span>Moja ocena: <strong>88/100</strong>.</span> <a rel="noopener" target="_blank" href="https://www.whiskybase.com/whiskies/whisky/313861/2008-su">Ta butelka na Whiskybase ↗</a></p>

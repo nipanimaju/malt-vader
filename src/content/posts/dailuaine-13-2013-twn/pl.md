@@ -37,4 +37,4 @@ A co w kieliszku? Oto moje wrażenia.
 
 **Finisz.** Średni do długiego, początkowo słodki. Mleczna czekolada, orzechy i suszone owoce. Na końcu drewno, mielona kawa i szczypta przypraw.
 
-<p class="closing"><span>Moja ocena: <strong>88,5/100</strong>.</span> <a href="https://www.whiskybase.com/whiskies/whisky/308531/dailuaine-2013-twn">Ta butelka na Whiskybase ↗</a></p>
+<p class="closing"><span>Moja ocena: <strong>88,5/100</strong>.</span> <a rel="noopener" target="_blank" href="https://www.whiskybase.com/whiskies/whisky/308531/dailuaine-2013-twn">Ta butelka na Whiskybase ↗</a></p>

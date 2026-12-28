@@ -401,3 +401,13 @@ a.maplabel:hover, a.maplabel.on { border-color: var(--accent); color: var(--text
 /* 404 */
 .notfound { padding-top: 40px; }
 .notfound-links { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; margin: 0 0 40px; }
+
+/* Poprawki: podpowiedzi słownika na telefonie, cel dotykowy linku wstecz, rozmiar tekstu w odznace */
+.back { display: inline-block; padding: 14px 0; }
+.badge span { font-size: 12px; }
+@media (max-width: 700px) {
+  .article { position: relative; }
+  .article a.gl { position: static; }
+  .article a.gl::after { display: none; }
+  .article a.gl:hover::after, .article a.gl:focus-visible::after { display: block; left: 0; right: 0; top: auto; bottom: auto; width: auto; max-width: none; margin-top: 1.7em; transform: none; }
+}

@@ -119,6 +119,7 @@ const pageTitle = bottle && d.score != null ? `${baseTitle} – ${t.reviewSuffix
                 {d.abv != null && <div class="row"><dt>{t.f.abv}</dt><dd>{fmt(lang, d.abv)}%</dd></div>}
                 {l.cask && <div class="row"><dt>{t.f.cask}</dt><dd>{l.cask}</dd></div>}
                 {d.bottles && <div class="row"><dt>{t.f.bottles}</dt><dd>{d.bottles}{d.unchillFiltered && <> · {t.f.unchill}</>}</dd></div>}
+                {!d.bottles && d.unchillFiltered && <div class="row"><dt>{t.f.filtration}</dt><dd>{t.f.unchill}</dd></div>}
                 {l.volume && <div class="row"><dt>{t.f.volume}</dt><dd>{l.volume}</dd></div>}
                 {regions.length > 0 && <div class="row"><dt>{t.f.region}</dt><dd>{regions.map((r, i) => <>{i > 0 && ' + '}<a href={tagUrl('region', r, lang)}>{tagLabel('region', r, lang)}</a></>)}</dd></div>}
               </dl>

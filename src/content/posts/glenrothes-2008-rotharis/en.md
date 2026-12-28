@@ -12,4 +12,4 @@ In the glass it starts unusually, but it is worth giving it a moment. Here are m
 
 **Finish.** Very long, plenty of dried fruit, chocolate and nuts, a hint of tobacco.
 
-<p class="closing"><span>My score: <strong>88/100</strong>.</span> <a href="https://www.whiskybase.com/whiskies/whisky/313861/2008-su">This bottle on Whiskybase ↗</a></p>
+<p class="closing"><span>My score: <strong>88/100</strong>.</span> <a rel="noopener" target="_blank" href="https://www.whiskybase.com/whiskies/whisky/313861/2008-su">This bottle on Whiskybase ↗</a></p>
